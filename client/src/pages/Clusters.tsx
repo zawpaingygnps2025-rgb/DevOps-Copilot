@@ -128,7 +128,16 @@ export default function Clusters() {
                     </div>
                   </div>
                 </div>
-                <div className="bg-slate-950/50 p-3 flex justify-end border-t border-slate-800">
+                <div className="bg-slate-950/50 p-3 flex justify-between border-t border-slate-800 gap-2">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-medium"
+                    onClick={() => window.location.href = `/clusters/${cluster.id}`}
+                    data-testid={`button-view-cluster-${cluster.id}`}
+                  >
+                    View Details
+                  </Button>
                   <Button 
                     variant="ghost" 
                     size="sm" 
