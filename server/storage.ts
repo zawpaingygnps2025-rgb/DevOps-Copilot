@@ -1,38 +1,42 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { clusters, type InsertCluster, type UpdateClusterRequest, type Cluster } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Cluster operations
+  getClusters(): Promise<Cluster[]>;
+  getCluster(id: number): Promise<Cluster | undefined>;
+  createCluster(cluster: InsertCluster): Promise<Cluster>;
+  updateCluster(id: number, updates: UpdateClusterRequest): Promise<Cluster>;
+  deleteCluster(id: number): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getClusters(): Promise<Cluster[]> {
+    return await db.select().from(clusters);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getCluster(id: number): Promise<Cluster | undefined> {
+    const [cluster] = await db.select().from(clusters).where(eq(clusters.id, id));
+    return cluster;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createCluster(insertCluster: InsertCluster): Promise<Cluster> {
+    const [cluster] = await db.insert(clusters).values(insertCluster).returning();
+    return cluster;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateCluster(id: number, updates: UpdateClusterRequest): Promise<Cluster> {
+    const [cluster] = await db.update(clusters)
+      .set(updates)
+      .where(eq(clusters.id, id))
+      .returning();
+    return cluster;
+  }
+
+  async deleteCluster(id: number): Promise<void> {
+    await db.delete(clusters).where(eq(clusters.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
