@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Download, FileText, File, Loader2, CheckCircle } from "lucide-react";
 import { mockClusterHealth, mockPods, mockServices, mockDeployments, mockRecommendations, generateMockEvents, generateMockLogs } from "@/lib/mockK8sData";
-import { format } from "date-fns";
+import { format as formatDate } from "date-fns";
 
 type ExportFormat = 'pdf' | 'text';
 
@@ -17,7 +17,7 @@ interface ExportSection {
 }
 
 export function ExportDiagnostics() {
-  const [format, setFormat] = useState<ExportFormat>('text');
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('text');
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
   const [sections, setSections] = useState<ExportSection[]>([
@@ -36,7 +36,7 @@ export function ExportDiagnostics() {
   };
 
   const generateReport = () => {
-    const timestamp = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
+    const timestamp = formatDate(new Date(), 'yyyy-MM-dd HH:mm:ss');
     const lines: string[] = [];
     
     lines.push('='.repeat(60));
@@ -114,7 +114,7 @@ export function ExportDiagnostics() {
       lines.push('-'.repeat(40));
       const logs = generateMockLogs().filter(l => l.level === 'ERROR');
       logs.forEach(log => {
-        lines.push(`[${format(log.timestamp, 'HH:mm:ss')}] ${log.level}`);
+        lines.push(`[${formatDate(log.timestamp, 'HH:mm:ss')}] ${log.level}`);
         lines.push(`  Pod: ${log.pod}`);
         lines.push(`  Container: ${log.container}`);
         lines.push(`  Message: ${log.message}`);
@@ -153,7 +153,7 @@ export function ExportDiagnostics() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `k8s-diagnostic-report-${format(new Date(), 'yyyy-MM-dd-HHmmss')}.txt`;
+    a.download = `k8s-diagnostic-report-${formatDate(new Date(), 'yyyy-MM-dd-HHmmss')}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -178,18 +178,18 @@ export function ExportDiagnostics() {
           <Label className="text-sm text-slate-400 mb-2 block">Export Format</Label>
           <div className="flex gap-2">
             <Button
-              variant={format === 'text' ? 'default' : 'outline'}
+              variant={exportFormat === 'text' ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setFormat('text')}
+              onClick={() => setExportFormat('text')}
               data-testid="format-text"
             >
               <FileText className="w-4 h-4 mr-2" />
               Text (.txt)
             </Button>
             <Button
-              variant={format === 'pdf' ? 'default' : 'outline'}
+              variant={exportFormat === 'pdf' ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setFormat('pdf')}
+              onClick={() => setExportFormat('pdf')}
               disabled
               data-testid="format-pdf"
             >
