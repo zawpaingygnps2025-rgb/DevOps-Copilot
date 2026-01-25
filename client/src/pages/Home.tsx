@@ -1,22 +1,12 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import { useClusters } from "@/hooks/use-clusters";
 
 export default function Home() {
   const [_, setLocation] = useLocation();
-  const { data: clusters, isLoading } = useClusters();
 
   useEffect(() => {
-    if (!isLoading) {
-      if (clusters && clusters.length > 0) {
-        // If user has clusters, go to clusters page
-        setLocation("/clusters");
-      } else {
-        // Otherwise prompt to add one
-        setLocation("/clusters");
-      }
-    }
-  }, [clusters, isLoading, setLocation]);
+    setLocation("/dashboard");
+  }, [setLocation]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-slate-950">

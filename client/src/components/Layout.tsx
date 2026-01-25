@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Server, MessageSquare, Terminal, Menu, X, Command } from "lucide-react";
+import { Server, MessageSquare, Terminal, Menu, X, Command, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,6 +13,7 @@ export function Layout({ children }: LayoutProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const navItems = [
+    { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
     { label: "Clusters", icon: Server, href: "/clusters" },
     { label: "Query", icon: MessageSquare, href: "/query" },
   ];
